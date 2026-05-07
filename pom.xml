@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <!--
+        Maven model versiyonudur.
+        Maven projelerinde standart olarak 4.0.0 kullanılır.
+    -->
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        Spring Boot parent POM kullanılır.
+        Bu parent, Spring Boot dependency versiyonlarını ve build ayarlarını merkezi olarak yönetir.
+        Böylece çoğu Spring dependency için ayrıca versiyon yazmaya gerek kalmaz.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.14</version>
+        <relativePath/>
+    </parent>
+
+    <!-- Projenin Maven koordinatlarıdır. -->
+    <groupId>com.recepoztrk</groupId>
+    <artifactId>free-text-search-poc</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>free-text-search-poc</name>
+    <description>Elasticsearch alternatifi olarak Meilisearch kullanılan free text search PoC projesi</description>
+
+    <properties>
+        <!--
+            Projede kullanılacak Java versiyonudur.
+            Spring Boot uygulaması Java 21 ile derlenecek ve çalıştırılacaktır.
+        -->
+        <java.version>21</java.version>
+    </properties>
+
+    <dependencies>
+        <!--
+            Spring Data JPA desteği sağlar.
+            Ticket entity'sini PostgreSQL'deki tickets tablosuyla eşlemek ve
+            TicketRepository üzerinden CRUD işlemleri yapmak için kullanılır.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!--
+            Bean Validation desteği sağlar.
+            DTO sınıflarında kullanılan @NotBlank, @NotNull, @Size, @Min, @Max gibi
+            validation annotation'larının çalışması için gereklidir.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!--
+            Spring MVC ve embedded Tomcat desteği sağlar.
+            REST API endpointlerinin oluşturulması için kullanılır.
+            Controller sınıfları bu dependency sayesinde HTTP request alıp response döndürebilir.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!--
+            Geliştirme sürecinde hot reload / otomatik restart kolaylığı sağlar.
+            Production build için zorunlu değildir.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+            PostgreSQL JDBC driver'ıdır.
+            Spring Boot uygulamasının PostgreSQL veritabanına bağlanabilmesi için gereklidir.
+            Runtime scope ile yalnızca çalışma zamanında kullanılır.
+        -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--
+            Lombok, getter/setter, constructor ve builder gibi boilerplate kodları azaltır.
+            Projede @Getter, @Setter, @Builder, @RequiredArgsConstructor gibi annotation'lar için kullanılır.
+        -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+            Spring Boot test altyapısını sağlar.
+            Unit test ve context load testleri için kullanılır.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+            Swagger UI / OpenAPI dokümantasyonu sağlar.
+            API endpointlerinin tarayıcı üzerinden görüntülenmesini ve test edilmesini sağlar.
+            Swagger UI adresi:
+            http://localhost:8080/swagger-ui.html
+        -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.8.17</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                Spring Boot Maven plugin, uygulamayı executable jar olarak paketlemek için kullanılır.
+                ./mvnw clean package komutu çalıştırıldığında Spring Boot uygulama jar'ı üretir.
+            -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+
+                <configuration>
+                    <!--
+                        Lombok compile-time annotation processor olarak kullanılır.
+                        Runtime jar içine dahil edilmesine gerek yoktur.
+                    -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+
+            <!--
+                Maven compiler plugin Java kaynak kodlarının derlenmesini yönetir.
+                Lombok annotation processor'ının compile ve testCompile aşamalarında
+                kullanılabilmesi için annotationProcessorPaths tanımlanmıştır.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+
+                <executions>
+                    <!--
+                        Ana kaynak kodlarının compile aşamasında Lombok annotation processing çalışır.
+                    -->
+                    <execution>
+                        <id>default-compile</id>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                        <configuration>
+                            <annotationProcessorPaths>
+                                <path>
+                                    <groupId>org.projectlombok</groupId>
+                                    <artifactId>lombok</artifactId>
+                                </path>
+                            </annotationProcessorPaths>
+                        </configuration>
+                    </execution>
+
+                    <!--
+                        Test kaynak kodlarının compile aşamasında da Lombok annotation processing çalışır.
+                    -->
+                    <execution>
+                        <id>default-testCompile</id>
+                        <phase>test-compile</phase>
+                        <goals>
+                            <goal>testCompile</goal>
+                        </goals>
+                        <configuration>
+                            <annotationProcessorPaths>
+                                <path>
+                                    <groupId>org.projectlombok</groupId>
+                                    <artifactId>lombok</artifactId>
+                                </path>
+                            </annotationProcessorPaths>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

@@ -1,0 +1,100 @@
+# Bu dosya, Free Text Search PoC projesi için gerekli dış servisleri ayağa kaldırır.
+#
+# Servisler:
+# - PostgreSQL: Ana veri kaynağı
+# - Meilisearch: Arama index'i / search engine
+#
+# Spring Boot uygulaması Docker içinde değil, local makinede çalıştırılmaktadır.
+# Bu nedenle servis portları host makineye expose edilmiştir.
+
+services:
+  # PostgreSQL servisi, projenin ana veri kaynağıdır.
+  #
+  # Ticket kayıtları PostgreSQL içindeki "tickets" tablosunda tutulur.
+  # Meilisearch indexleme işlemi de bu veritabanındaki ticket kayıtlarını okuyarak yapılır.
+  postgres:
+    image: postgres:16
+    container_name: fts-postgres
+
+    environment:
+      # Oluşturulacak PostgreSQL veritabanı adı.
+      # application.yaml içindeki datasource URL ile uyumlu olmalıdır.
+      POSTGRES_DB: fts_poc_db
+
+      # PostgreSQL kullanıcı adı.
+      # application.yaml içindeki spring.datasource.username değeriyle uyumlu olmalıdır.
+      POSTGRES_USER: fts_user
+
+      # PostgreSQL kullanıcı şifresi.
+      # application.yaml içindeki spring.datasource.password değeriyle uyumlu olmalıdır.
+      #
+      # Not:
+      # PoC/local geliştirme ortamı için açık yazılmıştır.
+      # Production ortamda secret/environment yönetimi kullanılmalıdır.
+      POSTGRES_PASSWORD: fts_password
+
+    ports:
+      # Host makinedeki 5433 portu, container içindeki 5432 portuna yönlendirilir.
+      #
+      # PostgreSQL container içinde varsayılan olarak 5432 portunda çalışır.
+      # Host tarafında 5433 kullanmamızın nedeni, local makinede halihazırda çalışan
+      # başka bir PostgreSQL servisiyle port çakışmasını önlemektir.
+      - "5433:5432"
+
+    volumes:
+      # PostgreSQL verilerinin container silinse bile korunmasını sağlar.
+      #
+      # Bu volume sayesinde docker compose stop/down sonrası veriler kaybolmaz.
+      # Ancak "docker compose down -v" çalıştırılırsa volume de silinir ve veriler kaybolur.
+      - postgres_data:/var/lib/postgresql/data
+
+  # Meilisearch servisi, Elasticsearch alternatifi olarak kullanılan search engine'dir.
+  #
+  # PostgreSQL'deki ticket kayıtları Meilisearch'e indexlenir.
+  # Free text search sorguları Meilisearch "tickets" index'i üzerinde çalıştırılır.
+  meilisearch:
+    image: getmeili/meilisearch:v1.13
+    container_name: fts-meilisearch
+
+    environment:
+      # Meilisearch'ün development modunda çalışmasını sağlar.
+      # PoC/local geliştirme ortamı için uygundur.
+      MEILI_ENV: development
+
+      # Meilisearch master key değeridir.
+      # application.yaml içindeki meilisearch.api-key değeriyle uyumlu olmalıdır.
+      #
+      # Spring Boot tarafında Authorization header şu şekilde gönderilir:
+      # Authorization: Bearer masterKey
+      MEILI_MASTER_KEY: masterKey
+
+      # Meilisearch telemetry/analytics gönderimini kapatır.
+      MEILI_NO_ANALYTICS: "true"
+
+    ports:
+      # Host makinedeki 7700 portu, container içindeki 7700 portuna yönlendirilir.
+      #
+      # Meilisearch health endpoint:
+      # http://localhost:7700/health
+      #
+      # Spring Boot uygulaması da Meilisearch'e bu adres üzerinden bağlanır.
+      - "7700:7700"
+
+    volumes:
+      # Meilisearch index verilerinin container silinse bile korunmasını sağlar.
+      #
+      # Bu volume sayesinde index ayarları ve indexlenmiş dokümanlar kalıcı olur.
+      # Ancak "docker compose down -v" çalıştırılırsa bu volume de silinir.
+      - meili_data:/meili_data
+
+# Docker volume tanımları.
+#
+# postgres_data:
+# PostgreSQL veritabanı dosyalarını kalıcı tutar.
+#
+# meili_data:
+# Meilisearch index ve ayar verilerini kalıcı tutar.
+volumes:
+  postgres_data:
+  meili_data:
+    

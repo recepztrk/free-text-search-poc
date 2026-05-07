@@ -1,0 +1,85 @@
+# Spring Boot uygulamasının çalışacağı HTTP portu.
+# Uygulama şu adresten erişilebilir:
+# http://localhost:8080
+server:
+  port: 8080
+
+spring:
+  application:
+    # Spring Boot uygulamasının adıdır.
+    # Loglarda ve bazı Spring bileşenlerinde uygulama kimliği olarak kullanılır.
+    name: free-text-search-poc
+
+  datasource:
+    # PostgreSQL bağlantı adresidir.
+    # Docker Compose içinde PostgreSQL container'ı 5432 portunda çalışır.
+    # Host makineden erişim için 5433 portu kullanılmıştır.
+    url: jdbc:postgresql://localhost:5433/fts_poc_db
+
+    # PostgreSQL kullanıcı adı.
+    # Bu değer docker-compose.yaml içindeki POSTGRES_USER ile uyumlu olmalıdır.
+    username: fts_user
+
+    # PostgreSQL şifresi.
+    # Bu değer docker-compose.yaml içindeki POSTGRES_PASSWORD ile uyumlu olmalıdır.
+    #
+    # Not:
+    # PoC/local geliştirme ortamı için burada açık yazılmıştır.
+    # Production ortamda environment variable veya secret management kullanılmalıdır.
+    password: fts_password
+
+    # PostgreSQL JDBC driver sınıfıdır.
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # Hibernate'in entity sınıflarına göre veritabanı şemasını güncellemesini sağlar.
+      #
+      # update:
+      # - Geliştirme ve PoC ortamı için pratiktir.
+      # - Entity değişikliklerine göre tabloyu güncelleyebilir.
+      #
+      # Production ortamda genellikle Flyway veya Liquibase gibi migration araçları tercih edilir.
+      ddl-auto: update
+
+    # Hibernate tarafından çalıştırılan SQL sorgularını console'da gösterir.
+    # Geliştirme/debug için faydalıdır; production ortamda genellikle false yapılır.
+    show-sql: true
+
+    properties:
+      hibernate:
+        # Console'a basılan SQL sorgularını daha okunabilir formatta gösterir.
+        format_sql: true
+
+# Meilisearch bağlantı ayarları.
+# Meilisearch Docker Compose ile http://localhost:7700 adresinde çalışır.
+meilisearch:
+  # Meilisearch servisinin base URL bilgisidir.
+  host: http://localhost:7700
+
+  # Meilisearch API key değeridir.
+  # MeilisearchConfig sınıfında Authorization header içine eklenir.
+  #
+  # Not:
+  # PoC/local geliştirme ortamı için masterKey kullanılmıştır.
+  # Production ortamda bu değer environment variable veya secret olarak yönetilmelidir.
+  api-key: masterKey
+
+# Swagger / OpenAPI ayarları.
+# API endpointlerini tarayıcı üzerinden test edebilmek için kullanılır.
+springdoc:
+  swagger-ui:
+    # Swagger UI erişim adresi:
+    # http://localhost:8080/swagger-ui.html
+    path: /swagger-ui.html
+
+    # Swagger UI üzerinde endpoint operasyonlarını HTTP metoduna göre sıralar.
+    operations-sorter: method
+
+    # Swagger UI üzerindeki tag/controller gruplarını alfabetik sıralar.
+    tags-sorter: alpha
+
+  api-docs:
+    # OpenAPI JSON çıktısının erişim adresi:
+    # http://localhost:8080/v3/api-docs
+    path: /v3/api-docs

@@ -1,0 +1,65 @@
+# Spring Initializr tarafından oluşturulan yardımcı doküman.
+# README.md kullandığımız için HELP.md repoya eklenmez.
+HELP.md
+
+# Maven build çıktıları.
+# target/ klasörü derleme sonrası oluşur ve repoya eklenmemelidir.
+target/
+
+# Eğer src altında yanlışlıkla target klasörü oluşursa, bu özel durumlar hariç tutulabilir.
+# Genelde şart değildir ama Spring Initializr varsayılanında bulunabilir.
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+
+### STS / Eclipse ###
+# Spring Tool Suite veya Eclipse tarafından oluşturulan IDE dosyaları.
+# Proje kodunun parçası değildir, kişisel geliştirme ortamına aittir.
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+
+### IntelliJ IDEA ###
+# IntelliJ IDEA proje ayarları.
+# Genelde kişisel IDE ayarları içerdiği için repoya eklenmez.
+.idea/
+*.iws
+*.iml
+*.ipr
+
+
+### macOS ###
+# macOS Finder tarafından otomatik oluşturulan sistem dosyası.
+# Proje ile ilgisi yoktur.
+.DS_Store
+
+
+### Logs ###
+# Uygulama veya araçlar tarafından üretilen log dosyaları.
+*.log
+
+
+### NetBeans ###
+# NetBeans IDE tarafından oluşturulan dosya ve klasörler.
+# Proje kodunun parçası değildir.
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+
+# Eğer src altında yanlışlıkla build klasörü oluşursa, bu özel durumlar hariç tutulabilir.
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+
+### VS Code ###
+# VS Code workspace ayarları.
+# Kişisel editör ayarı olduğu için repoya eklenmez.
+.vscode/
